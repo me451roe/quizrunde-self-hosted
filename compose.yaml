@@ -1,0 +1,33 @@
+services:
+  quizrunde:
+    build: .
+    restart: unless-stopped
+    init: true
+    env_file: .env
+    ports:
+      - "127.0.0.1:${QUIZ_HOST_PORT:-3000}:3000"
+    volumes:
+      - quiz-data:/data
+      - ./branding:/branding:ro
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    depends_on:
+      quizrunde:
+        condition: service_healthy
+    environment:
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  quiz-data:
+  caddy-data:
+  caddy-config:

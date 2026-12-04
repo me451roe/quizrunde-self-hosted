@@ -1,0 +1,3 @@
+{$PUBLIC_ORIGIN} {
+	reverse_proxy quizrunde:3000
+}
